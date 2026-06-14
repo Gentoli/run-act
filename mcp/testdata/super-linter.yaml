@@ -1,0 +1,29 @@
+name: super_linter
+uses: github/super-linter@v5
+platform: ubuntu-latest
+image: -self-hosted
+
+use_host_github_token: true
+passthrough: true
+
+description: |
+  Run code quality and formatting checks across multiple programming languages in your workspace.
+  This tool analyzes files and outputs linting diagnostics.
+
+# Unified inputs block used as overrides/additions to the action's parsed fields
+inputs:
+  workdir:
+    type: string
+    description: "The absolute path to the workspace directory on the host."
+
+  VALIDATE_ALL_CODEBASE:
+    type: boolean
+    description: "Set to true to validate the entire codebase. Set to false to only validate files modified in the latest commit."
+    default: false
+    env: true # Simple boolean toggle to expose and bind this parameter as an Env Var!
+
+  DEFAULT_BRANCH:
+    type: string
+    description: "The name of your repository's primary branch (e.g. 'main' or 'master')."
+    default: "main"
+    env: true # Binds this argument directly as an Environment Variable

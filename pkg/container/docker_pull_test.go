@@ -37,6 +37,8 @@ func TestCleanImage(t *testing.T) {
 func TestGetImagePullOptions(t *testing.T) {
 	ctx := context.Background()
 
+	t.Setenv("PATH", "")
+	t.Setenv("DOCKER_CONFIG", "/non-existent/docker")
 	config.SetDir("/non-existent/docker")
 
 	options, err := getImagePullOptions(ctx, NewDockerPullExecutorInput{})
@@ -51,6 +53,7 @@ func TestGetImagePullOptions(t *testing.T) {
 	assert.Nil(t, err, "Failed to create ImagePullOptions")
 	assert.Equal(t, "eyJ1c2VybmFtZSI6InVzZXJuYW1lIiwicGFzc3dvcmQiOiJwYXNzd29yZCJ9", options.RegistryAuth, "Username and Password should be provided")
 
+	t.Setenv("DOCKER_CONFIG", "testdata/docker-pull-options")
 	config.SetDir("testdata/docker-pull-options")
 
 	options, err = getImagePullOptions(ctx, NewDockerPullExecutorInput{

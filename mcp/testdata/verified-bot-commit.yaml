@@ -1,0 +1,41 @@
+name: verified_bot_commit
+uses: IAreKyleW00t/verified-bot-commit@v3
+platform: ubuntu-latest
+image: -self-hosted
+
+# Global secure token toggle (server-handled, invisible to LLM)
+use_host_github_token: true
+
+# LLM instructions on when and how to call this tool
+description: |
+  Create a cryptographically signed and verified commit on a GitHub repository.
+  
+  WHEN TO USE:
+  - Use this tool whenever you have modified, added, or deleted files in a local Git repository and need to push those changes back to GitHub.
+  - Doing so will display your commit with a green "Verified" badge in the GitHub UI, ensuring repository compliance.
+
+# Unified inputs block defining the schema presented to the LLM
+inputs:
+  workdir:
+    type: string
+    description: "The absolute path to the workspace directory on the host."
+    # required: true is implicit and default here!
+
+  files_to_commit:
+    type: string
+    description: "The file paths or glob patterns to include in the commit (multiline string, e.g., 'package.json\nsrc/**')."
+
+  commit_message:
+    type: string
+    description: "A descriptive commit message."
+    default: "chore: automated update"
+
+  target_branch:
+    type: string
+    description: "Optional branch to push to. Defaults to the current active branch."
+    required: false # Overwrites default to make this field optional
+
+with:
+  files: "${{ inputs.files_to_commit }}"
+  message: "${{ inputs.commit_message }}"
+  branch: "${{ inputs.target_branch }}"

@@ -44,6 +44,7 @@ func NewDockerBuildExecutor(input NewDockerBuildExecutorInput) common.Executor {
 		options := client.ImageBuildOptions{
 			Tags:        tags,
 			Remove:      true,
+			ForceRemove: true,
 			AuthConfigs: LoadDockerAuthConfigs(ctx),
 			Dockerfile:  input.Dockerfile,
 		}
