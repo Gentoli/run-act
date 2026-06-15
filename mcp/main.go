@@ -15,6 +15,7 @@ import (
 
 var LogThreshold int = 10000
 var DefaultPlatform string = "linux/amd64"
+var DefaultImage string = "-self-hosted-mount"
 
 func main() {
 	// Prevent standard library log and logrus logging from writing to stdout,
@@ -68,7 +69,7 @@ func main() {
 			mcp.Description("Optional Docker container platform/architecture to target (e.g., 'linux/amd64', 'linux/arm64')."),
 		),
 		mcp.WithString("image",
-			mcp.Description("Optional Docker image to use for the runner (defaults to '-self-hosted' to run on the host)"),
+			mcp.Description(fmt.Sprintf("Optional Docker image to use for the runner (defaults to '%s' to run directly on the host workspace)", DefaultImage)),
 		),
 		mcp.WithBoolean("dryrun",
 			mcp.Description("Optional dryrun mode to validate action without running it (defaults to false)"),

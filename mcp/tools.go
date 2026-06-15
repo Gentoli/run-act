@@ -86,7 +86,7 @@ func loadPreconfiguredTools(toolsDir string) ([]ToolConfig, error) {
 			cfg.Platform = "ubuntu-latest"
 		}
 		if cfg.Image == "" {
-			cfg.Image = "-self-hosted"
+			cfg.Image = DefaultImage
 		}
 		if cfg.Inputs == nil {
 			cfg.Inputs = make(map[string]ToolInput)

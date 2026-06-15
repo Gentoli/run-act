@@ -283,7 +283,7 @@ func handleRunAction(ctx context.Context, request mcp.CallToolRequest) (*mcp.Cal
 		platform = p
 	}
 
-	image := "-self-hosted"
+	image := DefaultImage
 	if img, ok := args["image"].(string); ok && img != "" {
 		image = img
 	}
