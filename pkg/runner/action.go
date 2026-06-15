@@ -398,6 +398,9 @@ func newStepContainer(ctx context.Context, step step, image string, cmd []string
 	})
 	envList := make([]string, 0)
 	for k, v := range *step.getEnv() {
+		if k == "GITHUB_WORKSPACE" && rc.IsHostEnvMount(ctx) {
+			v = "/github/workspace"
+		}
 		envList = append(envList, fmt.Sprintf("%s=%s", k, v))
 	}
 
@@ -409,7 +412,10 @@ func newStepContainer(ctx context.Context, step step, image string, cmd []string
 	binds, mounts := rc.GetBindsAndMounts()
 	networkMode := fmt.Sprintf("container:%s", rc.jobContainerName())
 	var workdir string
-	if rc.IsHostEnv(ctx) {
+	if rc.IsHostEnvMount(ctx) {
+		networkMode = "default"
+		workdir = "/github/workspace"
+	} else if rc.IsHostEnv(ctx) {
 		networkMode = "default"
 		ext := container.LinuxContainerEnvironmentExtensions{}
 		workdir = ext.ToContainerPath(rc.Config.Workdir)

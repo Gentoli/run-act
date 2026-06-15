@@ -33,6 +33,7 @@ type HostEnvironment struct {
 	ActPath   string
 	CleanUp   func()
 	StdOut    io.Writer
+	NoRemove  bool
 }
 
 func (e *HostEnvironment) Create(_ []string, _ []string) common.Executor {
@@ -380,6 +381,33 @@ func (e *HostEnvironment) Remove() common.Executor {
 		if e.CleanUp != nil {
 			e.CleanUp()
 		}
+		// SAFETY GUARDRAIL: Never delete the user's workspace!
+		if e.NoRemove {
+			return nil
+		}
+
+		workdirAbs, errW := filepath.Abs(e.Workdir)
+		pathAbs, errP := filepath.Abs(e.Path)
+		if errW == nil && errP == nil {
+			workdirAbs = filepath.Clean(workdirAbs)
+			pathAbs = filepath.Clean(pathAbs)
+
+			// If path equals workdir (case-insensitive)
+			if strings.EqualFold(pathAbs, workdirAbs) {
+				return nil
+			}
+			// If path contains/is a parent of workdir (case-insensitive)
+			pSep := pathAbs + string(filepath.Separator)
+			if strings.HasPrefix(strings.ToLower(workdirAbs), strings.ToLower(pSep)) {
+				return nil
+			}
+		}
+
+		// Fallback to simpler check if Abs fails
+		if filepath.Clean(e.Path) == filepath.Clean(e.Workdir) || strings.EqualFold(filepath.Clean(e.Path), filepath.Clean(e.Workdir)) {
+			return nil
+		}
+
 		return os.RemoveAll(e.Path)
 	}
 }

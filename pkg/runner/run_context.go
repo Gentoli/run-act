@@ -144,7 +144,11 @@ func (rc *RunContext) GetBindsAndMounts() ([]string, map[string]string) {
 		// Permission issues?
 		// binds = append(binds, hostEnv.ToolCache+":/opt/hostedtoolcache")
 		binds = append(binds, hostEnv.GetActPath()+":"+ext.GetActPath())
-		binds = append(binds, hostEnv.ToContainerPath(rc.Config.Workdir)+":"+ext.ToContainerPath(rc.Config.Workdir))
+		if filepath.Clean(hostEnv.Path) == filepath.Clean(rc.Config.Workdir) {
+			binds = append(binds, rc.Config.Workdir+":/github/workspace")
+		} else {
+			binds = append(binds, hostEnv.ToContainerPath(rc.Config.Workdir)+":"+ext.ToContainerPath(rc.Config.Workdir))
+		}
 		return binds, mounts
 	}
 	mounts := map[string]string{
@@ -203,9 +207,14 @@ func (rc *RunContext) startHostEnvironment() common.Executor {
 		if err := os.MkdirAll(actPath, 0o777); err != nil {
 			return err
 		}
-		path := filepath.Join(miscpath, "hostexecutor")
-		if err := os.MkdirAll(path, 0o777); err != nil {
-			return err
+		var path string
+		if rc.IsHostEnvMount(ctx) {
+			path = rc.Config.Workdir
+		} else {
+			path = filepath.Join(miscpath, "hostexecutor")
+			if err := os.MkdirAll(path, 0o777); err != nil {
+				return err
+			}
 		}
 		runnerTmp := filepath.Join(miscpath, "tmp")
 		if err := os.MkdirAll(runnerTmp, 0o777); err != nil {
@@ -221,7 +230,8 @@ func (rc *RunContext) startHostEnvironment() common.Executor {
 			CleanUp: func() {
 				os.RemoveAll(miscpath)
 			},
-			StdOut: logWriter,
+			StdOut:   logWriter,
+			NoRemove: rc.IsHostEnvMount(ctx),
 		}
 		rc.cleanUpJobContainer = rc.JobContainer.Remove()
 		for k, v := range rc.JobContainer.GetRunnerContext(ctx) {
@@ -675,7 +685,13 @@ func (rc *RunContext) startContainer() common.Executor {
 func (rc *RunContext) IsHostEnv(ctx context.Context) bool {
 	platform := rc.runsOnImage(ctx)
 	image := rc.containerImage(ctx)
-	return image == "" && strings.EqualFold(platform, "-self-hosted")
+	return image == "" && (strings.EqualFold(platform, "-self-hosted") || strings.EqualFold(platform, "-self-hosted-mount"))
+}
+
+func (rc *RunContext) IsHostEnvMount(ctx context.Context) bool {
+	platform := rc.runsOnImage(ctx)
+	image := rc.containerImage(ctx)
+	return image == "" && strings.EqualFold(platform, "-self-hosted-mount")
 }
 
 func (rc *RunContext) stopContainer() common.Executor {

@@ -1,7 +1,7 @@
 name: super_linter
 uses: github/super-linter@v5
 platform: ubuntu-latest
-image: -self-hosted
+image: -self-hosted-mount
 
 use_host_github_token: true
 passthrough: true

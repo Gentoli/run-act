@@ -104,6 +104,9 @@ func (sd *stepDocker) newStepContainer(ctx context.Context, image string, cmd []
 	})
 	envList := make([]string, 0)
 	for k, v := range sd.env {
+		if k == "GITHUB_WORKSPACE" && rc.IsHostEnvMount(ctx) {
+			v = "/github/workspace"
+		}
 		envList = append(envList, fmt.Sprintf("%s=%s", k, v))
 	}
 
@@ -112,11 +115,18 @@ func (sd *stepDocker) newStepContainer(ctx context.Context, image string, cmd []
 	envList = append(envList, fmt.Sprintf("%s=%s", "RUNNER_ARCH", container.RunnerArch(ctx)))
 	envList = append(envList, fmt.Sprintf("%s=%s", "RUNNER_TEMP", "/tmp"))
 
+	var workdir string
+	if rc.IsHostEnvMount(ctx) {
+		workdir = "/github/workspace"
+	} else {
+		workdir = rc.JobContainer.ToContainerPath(rc.Config.Workdir)
+	}
+
 	binds, mounts := rc.GetBindsAndMounts()
 	stepContainer := ContainerNewContainer(&container.NewContainerInput{
 		Cmd:         cmd,
 		Entrypoint:  entrypoint,
-		WorkingDir:  rc.JobContainer.ToContainerPath(rc.Config.Workdir),
+		WorkingDir:  workdir,
 		Image:       image,
 		Username:    rc.Config.Secrets["DOCKER_USERNAME"],
 		Password:    rc.Config.Secrets["DOCKER_PASSWORD"],
